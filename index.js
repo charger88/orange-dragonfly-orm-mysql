@@ -8,6 +8,7 @@ class MySQLDriver extends ORM.AbstractDB {
     return new Promise((resolve, reject) => {
       ORM.ORMHelpers.RESERVED_WORDS = RESERVED_WORDS
       ORM.ORMHelpers.ESCAPE_CHAR = '`'
+      ORM.ORMHelpers.FULL_TEXT_CLAUSE_FN = (operator, a, b) => `${operator}(${a}) AGAINST (${b})`
       const config = {
         host: this.config.host,
         port: this.config.port || 3306,
@@ -41,6 +42,7 @@ class MySQLDriver extends ORM.AbstractDB {
     }
     ORM.ORMHelpers.RESERVED_WORDS = []
     ORM.ORMHelpers.ESCAPE_CHAR = ''
+    ORM.ORMHelpers.FULL_TEXT_CLAUSE_FN = null
   }
 
 }
