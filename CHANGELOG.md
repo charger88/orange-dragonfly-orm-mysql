@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - Jest test suite with unit tests (no database required) and integration tests
+- Schema Convertor (it was previously implemented as the separate package)
 
 ### Changed
 
