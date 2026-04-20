@@ -1,1 +1,6 @@
 .idea
+src
+*.ts
+!*.d.ts
+tsconfig.json
+eslint.config.js
