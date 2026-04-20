@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [0.8.0] - 4/20/2026
 
+### Added
+
+- Jest test suite with unit tests (no database required) and integration tests
+
 ### Changed
 
 - Rewritten in TypeScript with full strict type checking

@@ -63,6 +63,28 @@ On `connect()` the driver sets the following process-wide `ORMHelpers` propertie
 
 These are reset to their defaults on `disconnect()`.
 
+## Running tests
+
+Unit tests (no database required):
+
+```bash
+npm test
+```
+
+Integration tests require a real MySQL instance. Copy the example config and fill in your credentials:
+
+```bash
+cp test-config.example.json test-config.json
+```
+
+Then run:
+
+```bash
+npm run test:integration
+```
+
+`test-config.json` is git-ignored and never published.
+
 ## Closing the connection
 
 ```typescript

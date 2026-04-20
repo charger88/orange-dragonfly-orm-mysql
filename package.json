@@ -30,8 +30,10 @@
   },
   "scripts": {
     "build": "tsup",
-    "eslint": "eslint ./src",
-    "eslint:fix": "eslint --fix ./src",
+    "test": "jest",
+    "test:coverage": "jest --coverage",
+    "eslint": "eslint ./src ./tests",
+    "eslint:fix": "eslint --fix ./src ./tests",
     "prepublishOnly": "npm run build"
   },
   "keywords": [
@@ -59,9 +61,12 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/jest": "^30.0.0",
     "@types/node": "^18.19.130",
     "eslint": "^10.0.1",
     "globals": "^17.3.0",
+    "jest": "^30.2.0",
+    "ts-jest": "^29.4.6",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.54.0"
