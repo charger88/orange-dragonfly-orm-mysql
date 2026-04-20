@@ -57,7 +57,8 @@
     "mysql2": "^3.22.1"
   },
   "peerDependencies": {
-    "orange-dragonfly-orm": "^0.8.0"
+    "orange-dragonfly-orm": "^0.8.0",
+    "orange-dragonfly-validator": "^1.0.2"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
