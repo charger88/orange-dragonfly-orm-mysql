@@ -1,6 +1,6 @@
 {
   "name": "orange-dragonfly-orm-mysql",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "MySQL Driver for Orange Dragonfly ORM",
   "type": "module",
   "main": "./dist/index.cjs",

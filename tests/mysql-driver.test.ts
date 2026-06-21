@@ -10,12 +10,14 @@ function makeFakeConnection(overrides: Partial<{
   connect: jest.Mock
   destroy: jest.Mock
   end: jest.Mock
+  on: jest.Mock
   state: string
 }> = {}) {
   return {
     connect: overrides.connect ?? jest.fn((cb: (err: Error | null) => void) => cb(null)),
     destroy: overrides.destroy ?? jest.fn(),
     end: overrides.end ?? jest.fn((cb?: (err: Error | null) => void) => cb?.(null)),
+    on: overrides.on ?? jest.fn(),
     state: overrides.state ?? 'authenticated',
   }
 }
@@ -232,4 +234,28 @@ test('mysql-driver-disconnect-sets-connection-null', async() => {
   await driver.disconnect()
   expect(driver.connection).toBeNull()
   expect(await driver.isConnected()).toBe(false)
+})
+
+// --- reconnect ---
+
+test('mysql-driver-can-reconnect-after-disconnect', async() => {
+  const fakeConn1 = makeFakeConnection()
+  const fakeConn2 = makeFakeConnection()
+  mockedMySQL.createConnection = jest.fn()
+    .mockReturnValueOnce(fakeConn1)
+    .mockReturnValueOnce(fakeConn2)
+
+  const driver = new MySQLDriver({ host: 'localhost', user: 'root', database: 'test' })
+
+  await driver.connect()
+  expect(await driver.isConnected()).toBe(true)
+
+  await driver.disconnect()
+  expect(await driver.isConnected()).toBe(false)
+  expect(driver.connection).toBeNull()
+
+  await driver.connect()
+  expect(await driver.isConnected()).toBe(true)
+  expect(driver.connection).not.toBeNull()
+  expect(mockedMySQL.createConnection).toHaveBeenCalledTimes(2)
 })

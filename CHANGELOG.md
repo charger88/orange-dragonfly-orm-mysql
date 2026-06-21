@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.8.1] - 6/21/2026
+
+### Added
+
+- TCP keep-alive enabled by default (`enableKeepAlive: true`, `keepAliveInitialDelay: 0`) so idle single connections survive network timeouts
+- Single-connection mode now listens for `error` events and nulls out `this.connection` on `PROTOCOL_CONNECTION_LOST`, `ECONNRESET`, `ECONNREFUSED`, and `ETIMEDOUT`, allowing automatic reconnect on the next query
+- Pool mode now attaches a no-op `error` listener to prevent unhandled-event crashes when a pooled connection drops; the pool removes broken connections internally
+- Unit test: reconnect after `disconnect()` creates a fresh underlying connection
+- Integration test: reconnect after `AbstractQuery.releaseDB()` returns a working connection
+
 ## [0.8.0] - 4/20/2026
 
 ### Added
