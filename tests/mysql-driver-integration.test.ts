@@ -1,5 +1,5 @@
 import MySQLDriver from '../src/mysql-driver'
-import { ORMHelpers } from 'orange-dragonfly-orm'
+import { AbstractQuery, ORMHelpers } from 'orange-dragonfly-orm'
 import config from '../test-config.json'
 
 let driver: MySQLDriver
@@ -62,4 +62,18 @@ test('mysql-driver-transaction-rolls-back-on-error', async() => {
     }),
   ).rejects.toThrow('intentional rollback')
   expect(await driver.isConnected()).toBe(true)
+})
+
+test('mysql-driver-reconnects-after-releaseDB', async() => {
+  AbstractQuery.registerDB(driver)
+  await AbstractQuery.releaseDB()
+
+  expect(await driver.isConnected()).toBe(false)
+  expect(driver.connection).toBeNull()
+
+  await driver.connect()
+  expect(await driver.isConnected()).toBe(true)
+
+  const result = await driver.q('SELECT 1 AS val') as Array<{ val: number }>
+  expect(result[0].val).toBe(1)
 })

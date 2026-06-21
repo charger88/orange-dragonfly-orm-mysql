@@ -24,6 +24,8 @@ class MySQLDriver extends AbstractDB {
       password: config.password,
       database: config.database,
       connectTimeout: config.connect_timeout ?? 5000,
+      enableKeepAlive: true,
+      keepAliveInitialDelay: 0,
     }
     if (config.charset) {
       base.charset = config.charset
@@ -57,12 +59,23 @@ class MySQLDriver extends AbstractDB {
           ...(typeof config.pool === 'object' ? config.pool : {}),
         }
         this._pool = mysql.createPool(poolOpts)
+        // Prevent unhandled error events from crashing the process; the pool
+        // removes broken connections internally, so no extra action is needed.
+        this._pool.on('error', () => {})
         const poolConn = this._pool as unknown as DriverConnection
         this.connection = poolConn
         resolve(poolConn)
       } else {
-        const connection = mysql.createConnection(base) as unknown as DriverConnection
-        connection.connect(err => {
+        const rawConn = mysql.createConnection(base)
+        // Null out the stored connection when it drops unexpectedly so that
+        // the next getConnection() call triggers a reconnect via isConnected().
+        rawConn.on('error', (err: NodeJS.ErrnoException) => {
+          if (['PROTOCOL_CONNECTION_LOST', 'ECONNRESET', 'ECONNREFUSED', 'ETIMEDOUT'].includes(err.code ?? '')) {
+            this.connection = null
+          }
+        })
+        const connection = rawConn as unknown as DriverConnection
+        rawConn.connect(err => {
           if (err) {
             this.connection = null
             reject(err)
